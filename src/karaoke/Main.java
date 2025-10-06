@@ -3,24 +3,28 @@ package karaoke;
 import karaoke.model.*;
 import karaoke.service.*;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Scanner;
 
 public class Main {
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
-        // Khởi tạo các service
+        // --- Khởi tạo các service ---
         RoomService roomService = new RoomService();
         ServiceService serviceService = new ServiceService();
+        CustomerService customerService = new CustomerService();
         BookingService bookingService = new BookingService();
-        InvoiceService invoiceService = new InvoiceService(roomService, serviceService, bookingService);
+        InvoiceService invoiceService = new InvoiceService(roomService, customerService, serviceService, bookingService);
 
         // --- Thêm dữ liệu mẫu cho phòng ---
-        roomService.addRoom(new Room("R01", "Phòng VIP 1", "VIP", 200000, true));
-        roomService.addRoom(new Room("R02", "Phòng VIP 2", "VIP", 220000, true));
-        roomService.addRoom(new Room("R03", "Phòng thường 1", "Standard", 150000, true));
-        roomService.addRoom(new Room("R04", "Phòng thường 2", "Standard", 150000, true));
-        roomService.addRoom(new Room("R05", "Phòng mini", "Mini", 100000, true));
+        roomService.addRoom(new Room("R01", "Phòng VIP 1", "VIP", 10, 200000, "Available"));
+        roomService.addRoom(new Room("R02", "Phòng VIP 2", "VIP", 10, 220000, "Available"));
+        roomService.addRoom(new Room("R03", "Phòng thường 1", "Standard", 6, 150000, "Available"));
+        roomService.addRoom(new Room("R04", "Phòng thường 2", "Standard", 6, 150000, "Available"));
+        roomService.addRoom(new Room("R05", "Phòng mini", "Mini", 4, 100000, "Available"));
 
         // --- Thêm dữ liệu mẫu cho dịch vụ ---
         serviceService.addService(new Service("S01", "Nước suối", 10000, 100));
@@ -30,19 +34,41 @@ public class Main {
         serviceService.addService(new Service("S05", "Thuốc lá", 30000, 30));
 
         // --- Thêm dữ liệu mẫu cho booking ---
-        bookingService.addBooking(new Booking("B01", "R01", "Nguyễn Văn A", "18:00", "20:00", 400000));
-        bookingService.addBooking(new Booking("B02", "R02", "Lê Thị B", "19:00", "22:00", 660000));
-        bookingService.addBooking(new Booking("B03", "R03", "Phạm Văn C", "17:30", "19:30", 300000));
-        bookingService.addBooking(new Booking("B04", "R04", "Trần Thị D", "20:00", "23:00", 450000));
-        bookingService.addBooking(new Booking("B05", "R05", "Hoàng Văn E", "18:30", "20:30", 200000));
+        bookingService.addBooking(new Booking("B01", "R01", "Nguyễn Văn A",
+                LocalDateTime.parse("2025-10-01 18:00", formatter),
+                LocalDateTime.parse("2025-10-01 20:00", formatter)
+        ));
+        bookingService.addBooking(new Booking("B02", "R02", "Lê Thị B",
+                LocalDateTime.parse("2025-10-02 19:00", formatter),
+                LocalDateTime.parse("2025-10-02 22:00", formatter)
+        ));
+        bookingService.addBooking(new Booking("B03", "R03", "Phạm Văn C",
+                LocalDateTime.parse("2025-10-03 17:30", formatter),
+                LocalDateTime.parse("2025-10-03 19:30", formatter)
+        ));
+        bookingService.addBooking(new Booking("B04", "R04", "Trần Thị D",
+                LocalDateTime.parse("2025-10-04 20:00", formatter),
+                LocalDateTime.parse("2025-10-04 23:00", formatter)
+        ));
+        bookingService.addBooking(new Booking("B05", "R05", "Hoàng Văn E",
+                LocalDateTime.parse("2025-10-05 18:30", formatter),
+                LocalDateTime.parse("2025-10-05 20:30", formatter)
+        ));
 
         // --- Thêm dữ liệu mẫu cho hóa đơn ---
-        invoiceService.addInvoice(new Invoice("I01", bookingService.findById("B01"), 420000));
-        invoiceService.addInvoice(new Invoice("I02", bookingService.findById("B02"), 700000));
-        invoiceService.addInvoice(new Invoice("I03", bookingService.findById("B03"), 310000));
-        invoiceService.addInvoice(new Invoice("I04", bookingService.findById("B04"), 480000));
-        invoiceService.addInvoice(new Invoice("I05", bookingService.findById("B05"), 220000));
+        Booking b01 = bookingService.findById("B01");
+        Booking b02 = bookingService.findById("B02");
+        Booking b03 = bookingService.findById("B03");
+        Booking b04 = bookingService.findById("B04");
+        Booking b05 = bookingService.findById("B05");
 
+        invoiceService.addInvoice(new Invoice("I01", b01.getId(), 400000, 20000, 0, 420000));
+        invoiceService.addInvoice(new Invoice("I02", b02.getId(), 660000, 40000, 0, 700000));
+        invoiceService.addInvoice(new Invoice("I03", b03.getId(), 300000, 10000, 0, 310000));
+        invoiceService.addInvoice(new Invoice("I04", b04.getId(), 450000, 30000, 0, 480000));
+        invoiceService.addInvoice(new Invoice("I05", b05.getId(), 200000, 20000, 0, 220000));
+
+        // --- Menu ---
         int choice;
         do {
             System.out.println("\n=== HỆ THỐNG QUẢN LÝ KARAOKE ===");
@@ -56,16 +82,16 @@ public class Main {
 
             switch (choice) {
                 case 1:
-                    roomService.displayAllRooms();
+                    roomService.getAllRooms().forEach(System.out::println);
                     break;
                 case 2:
-                    serviceService.displayAllServices();
+                    serviceService.getAllServices().forEach(System.out::println);
                     break;
                 case 3:
-                    bookingService.displayAllBookings();
+                    bookingService.getAllBookings().forEach(System.out::println);
                     break;
                 case 4:
-                    invoiceService.displayAllInvoices();
+                    invoiceService.getAllInvoices().forEach(System.out::println);
                     break;
                 case 0:
                     System.out.println("Tạm biệt!");

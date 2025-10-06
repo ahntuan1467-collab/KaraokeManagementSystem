@@ -11,23 +11,11 @@ public class BookingService {
         bookings.add(booking);
     }
 
-    public void displayAllBookings() {
-        System.out.println("\n--- DANH SÁCH ĐẶT PHÒNG ---");
-        for (Booking b : bookings) {
-            System.out.println(b);
-        }
+    public List<Booking> getAllBookings() {
+        return bookings;
     }
 
     public Booking findById(String id) {
-        for (Booking b : bookings) {
-            if (b.getBookingId().equalsIgnoreCase(id)) {
-                return b;
-            }
-        }
-        return null;
-    }
-
-    public List<Booking> getAllBookings() {
-        return bookings;
+        return bookings.stream().filter(b -> b.getId().equals(id)).findFirst().orElse(null);
     }
 }

@@ -11,20 +11,11 @@ public class RoomService {
         rooms.add(room);
     }
 
-    public void displayAllRooms() {
-        System.out.println("\n--- DANH SÁCH PHÒNG ---");
-        for (Room r : rooms) {
-            System.out.println(r);
-        }
+    public List<Room> getAllRooms() {
+        return rooms;
     }
 
-    // Thêm findById để Main.java gọi được
     public Room findById(String id) {
-        for (Room r : rooms) {
-            if (r.getId().equalsIgnoreCase(id)) {
-                return r;
-            }
-        }
-        return null;
+        return rooms.stream().filter(r -> r.getId().equals(id)).findFirst().orElse(null);
     }
 }

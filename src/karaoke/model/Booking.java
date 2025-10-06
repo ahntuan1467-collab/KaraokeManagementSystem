@@ -1,73 +1,38 @@
 package karaoke.model;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+
 public class Booking {
-    private String bookingId;
+    private static final DateTimeFormatter F = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+    private String id;
+    private String customerId;
     private String roomId;
-    private String customerName;
-    private String startTime;
-    private String endTime;
-    private double totalPrice;
+    private LocalDateTime start;
+    private LocalDateTime end;
 
-    public Booking(String bookingId, String roomId, String customerName, String startTime, String endTime, double totalPrice) {
-        this.bookingId = bookingId;
-        this.roomId = roomId;
-        this.customerName = customerName;
-        this.startTime = startTime;
-        this.endTime = endTime;
-        this.totalPrice = totalPrice;
+    public Booking(String id, String customerId, String roomId, LocalDateTime start, LocalDateTime end) {
+        this.id = id; this.customerId = customerId; this.roomId = roomId; this.start = start; this.end = end;
     }
 
-    // ✅ Thêm getter và setter cho tất cả các thuộc tính
-    public String getBookingId() {
-        return bookingId;
+    // getters/setters
+    public String getId() { return id; }
+    public String getCustomerId() { return customerId; }
+    public String getRoomId() { return roomId; }
+    public LocalDateTime getStart() { return start; }
+    public LocalDateTime getEnd() { return end; }
+
+    public String toFileString() {
+        return String.join("|", id, customerId, roomId, start.format(F), end.format(F));
     }
 
-    public void setBookingId(String bookingId) {
-        this.bookingId = bookingId;
-    }
-
-    public String getRoomId() {
-        return roomId;
-    }
-
-    public void setRoomId(String roomId) {
-        this.roomId = roomId;
-    }
-
-    public String getCustomerName() {
-        return customerName;
-    }
-
-    public void setCustomerName(String customerName) {
-        this.customerName = customerName;
-    }
-
-    public String getStartTime() {
-        return startTime;
-    }
-
-    public void setStartTime(String startTime) {
-        this.startTime = startTime;
-    }
-
-    public String getEndTime() {
-        return endTime;
-    }
-
-    public void setEndTime(String endTime) {
-        this.endTime = endTime;
-    }
-
-    public double getTotalPrice() {
-        return totalPrice;
-    }
-
-    public void setTotalPrice(double totalPrice) {
-        this.totalPrice = totalPrice;
+    public static Booking fromFileString(String line) {
+        String[] p = line.split("\\|");
+        return new Booking(p[0], p[1], p[2], LocalDateTime.parse(p[3], F), LocalDateTime.parse(p[4], F));
     }
 
     @Override
     public String toString() {
-        return bookingId + " | " + customerName + " | " + roomId + " | " + startTime + " - " + endTime + " | " + totalPrice;
+        return String.format("%s | customer:%s | room:%s | %s -> %s", id, customerId, roomId, start.format(F), end.format(F));
     }
 }
