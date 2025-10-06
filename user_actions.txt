@@ -1,0 +1,12 @@
+[2025-10-06 02:02:04] Người dùng truy cập menu Quản lý phòng
+[2025-10-06 02:02:04] Người dùng xem danh sách phòng
+[2025-10-06 02:02:08] Người dùng truy cập menu Quản lý phòng
+[2025-10-06 02:02:08] Người dùng xem danh sách phòng
+[2025-10-06 02:05:23] Người dùng thoát chương trình
+[2025-10-06 02:05:47] Người dùng truy cập menu Quản lý phòng
+[2025-10-06 02:05:47] Người dùng xem danh sách phòng
+[2025-10-06 02:06:46] Người dùng truy cập menu Quản lý dịch vụ
+[2025-10-06 02:06:46] Người dùng xem danh sách dịch vụ
+[2025-10-06 02:06:50] Người dùng truy cập menu Quản lý đặt phòng
+[2025-10-06 02:06:50] Người dùng xem danh sách đặt phòng
+[2025-10-06 02:06:55] Người dùng truy cập menu Quản lý hóa đơn

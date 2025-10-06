@@ -1,73 +1,52 @@
 package karaoke.service;
 
-import karaoke.model.*;
-import karaoke.util.FileUtil;
-import karaoke.util.IdUtil;
-
-import java.time.Duration;
-import java.util.*;
-import java.util.stream.Collectors;
+import karaoke.model.Invoice;
+import karaoke.model.Booking;
+import java.util.ArrayList;
+import java.util.List;
 
 public class InvoiceService {
-    private final String FILE = "invoices.txt";
     private List<Invoice> invoices = new ArrayList<>();
-
     private RoomService roomService;
-    private CustomerService customerService;
     private ServiceService serviceService;
     private BookingService bookingService;
 
-    public InvoiceService(RoomService roomService, CustomerService customerService,
-                          ServiceService serviceService, BookingService bookingService) {
-        this.roomService = roomService; this.customerService = customerService;
-        this.serviceService = serviceService; this.bookingService = bookingService;
-        load();
+    // Constructor
+    public InvoiceService(RoomService roomService, ServiceService serviceService, BookingService bookingService) {
+        this.roomService = roomService;
+        this.serviceService = serviceService;
+        this.bookingService = bookingService;
     }
 
-    public void load() {
-        invoices.clear();
-        List<String> lines = FileUtil.readLines(FILE);
-        for (String l : lines) {
-            if (l.trim().isEmpty()) continue;
-            invoices.add(Invoice.fromFileString(l));
+    // Thêm hóa đơn
+    public void addInvoice(Invoice invoice) {
+        invoices.add(invoice);
+    }
+
+    // Hiển thị tất cả hóa đơn
+    public void displayAllInvoices() {
+        System.out.println("\n--- DANH SÁCH HÓA ĐƠN ---");
+        if (invoices.isEmpty()) {
+            System.out.println("Chưa có hóa đơn nào.");
+        } else {
+            for (Invoice i : invoices) {
+                System.out.println(i);
+            }
         }
     }
 
-    public void save() {
-        List<String> lines = invoices.stream().map(Invoice::toFileString).collect(Collectors.toList());
-        FileUtil.writeLines(FILE, lines);
+    // Lấy danh sách tất cả hóa đơn
+    public List<Invoice> getAllInvoices() {
+        return invoices;
     }
 
-    public Invoice createInvoiceFromBooking(String bookingId) {
-        Booking b = bookingService.findById(bookingId);
-        if (b == null) return null;
-        Room r = roomService.findById(b.getRoomId());
-        Customer c = customerService.findById(b.getCustomerId());
-        if (r == null || c == null) return null;
-        // compute room cost by hours
-        double minutes = Duration.between(b.getStart(), b.getEnd()).toMinutes();
-        double hours = minutes / 60.0;
-        double roomCost = hours * r.getPricePerHour();
-        // services
-        List<ServiceItem> items = serviceService.findByBookingId(bookingId);
-        double serviceCost = items.stream().mapToDouble(ServiceItem::getTotal).sum();
-        double subtotal = roomCost + serviceCost;
-        double discount = c.getDiscountPercent();
-        double total = subtotal * (1 - discount/100.0);
-        String id = IdUtil.genId("INV");
-        Invoice inv = new Invoice(id, bookingId, roomCost, serviceCost, discount, total);
-        invoices.add(inv); save(); return inv;
-    }
-
-    public boolean delete(String id) {
-        boolean removed = invoices.removeIf(i -> i.getId().equals(id));
-        if (removed) save();
-        return removed;
-    }
-
-    public List<Invoice> listAll() { return invoices; }
-
+    // Tìm hóa đơn theo ID
     public Invoice findById(String id) {
-        return invoices.stream().filter(i -> i.getId().equals(id)).findFirst().orElse(null);
+        for (Invoice i : invoices) {
+            if (i.getId().equalsIgnoreCase(id)) {
+                return i;
+            }
+        }
+        return null;
     }
 }

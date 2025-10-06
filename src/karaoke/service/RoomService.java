@@ -1,61 +1,30 @@
 package karaoke.service;
 
 import karaoke.model.Room;
-import karaoke.util.FileUtil;
-
-import java.util.*;
-import java.util.stream.Collectors;
+import java.util.ArrayList;
+import java.util.List;
 
 public class RoomService {
-    private final String FILE = "rooms.txt";
     private List<Room> rooms = new ArrayList<>();
 
-    public RoomService() { load(); }
+    public void addRoom(Room room) {
+        rooms.add(room);
+    }
 
-    public void load() {
-        rooms.clear();
-        List<String> lines = FileUtil.readLines(FILE);
-        for (String l : lines) {
-            if (l.trim().isEmpty()) continue;
-            rooms.add(Room.fromFileString(l));
+    public void displayAllRooms() {
+        System.out.println("\n--- DANH SÁCH PHÒNG ---");
+        for (Room r : rooms) {
+            System.out.println(r);
         }
     }
 
-    public void save() {
-        List<String> lines = rooms.stream().map(Room::toFileString).collect(Collectors.toList());
-        FileUtil.writeLines(FILE, lines);
-    }
-
-    public void add(Room r) { rooms.add(r); save(); }
-
-    public boolean edit(String id, String name, String type, Integer capacity, Double pricePerHour, String status) {
+    // Thêm findById để Main.java gọi được
+    public Room findById(String id) {
         for (Room r : rooms) {
-            if (r.getId().equals(id)) {
-                if (name != null) r.setName(name);
-                if (type != null) r.setType(type);
-                if (capacity != null) r.setCapacity(capacity);
-                if (pricePerHour != null) r.setPricePerHour(pricePerHour);
-                if (status != null) r.setStatus(status);
-                save(); return true;
+            if (r.getId().equalsIgnoreCase(id)) {
+                return r;
             }
         }
-        return false;
+        return null;
     }
-
-    public boolean delete(String id) {
-        boolean removed = rooms.removeIf(r -> r.getId().equals(id));
-        if (removed) save();
-        return removed;
-    }
-
-    public Room findById(String id) {
-        return rooms.stream().filter(r -> r.getId().equals(id)).findFirst().orElse(null);
-    }
-
-    public List<Room> search(String key) {
-        return rooms.stream().filter(r -> r.getId().contains(key) || r.getName().toLowerCase().contains(key.toLowerCase()) || r.getType().toLowerCase().contains(key.toLowerCase()))
-                .collect(Collectors.toList());
-    }
-
-    public List<Room> listAll() { return rooms; }
 }
