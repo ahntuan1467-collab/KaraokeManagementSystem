@@ -1,60 +1,54 @@
 package karaoke.service;
 
-import karaoke.model.ServiceItem;
-import karaoke.util.FileUtil;
-
+import karaoke.model.Service;
+import java.io.*;
 import java.util.*;
-import java.util.stream.Collectors;
 
 public class ServiceService {
-    private final String FILE = "services.txt";
-    private List<ServiceItem> items = new ArrayList<>();
+    private List<Service> services = new ArrayList<>();
 
-    public ServiceService() { load(); }
+    public void addService(Service s) {
+        services.add(s);
+    }
 
-    public void load() {
-        items.clear();
-        List<String> lines = FileUtil.readLines(FILE);
-        for (String l : lines) {
-            if (l.trim().isEmpty()) continue;
-            items.add(ServiceItem.fromFileString(l));
+    public Service findById(String id) {
+        for (Service s : services) {
+            if (s.getId().equalsIgnoreCase(id)) return s;
         }
+        return null;
     }
 
-    public void save() {
-        List<String> lines = items.stream().map(ServiceItem::toFileString).collect(Collectors.toList());
-        FileUtil.writeLines(FILE, lines);
+    public boolean removeService(String id) {
+        return services.removeIf(s -> s.getId().equalsIgnoreCase(id));
     }
 
-    public void add(ServiceItem s) { items.add(s); save(); }
+    public List<Service> getAllServices() {
+        return services;
+    }
 
-    public boolean edit(String id, Integer quantity, Double unitPrice) {
-        for (ServiceItem si : items) {
-            if (si.getId().equals(id)) {
-                if (quantity != null) {
-                    // no setter implemented earlier -> recreate
-                }
-                // simple approach: replace item
-                // find item index
+    public void loadFromFile() {
+        File f = new File("services.txt");
+        if (!f.exists()) return;
+        try (BufferedReader br = new BufferedReader(new FileReader(f))) {
+            String line;
+            while ((line = br.readLine()) != null) {
+                String[] p = line.split(",");
+                if (p.length == 4)
+                    services.add(new Service(p[0], p[1], Double.parseDouble(p[2]), Integer.parseInt(p[3])));
             }
+        } catch (IOException e) {
+            e.printStackTrace();
         }
-        // for brevity, you can implement as delete+add externally
-        return false;
     }
 
-    public boolean delete(String id) {
-        boolean removed = items.removeIf(it -> it.getId().equals(id));
-        if (removed) save();
-        return removed;
-    }
-
-    public List<ServiceItem> findByBookingId(String bookingId) {
-        return items.stream().filter(it -> it.getBookingId().equals(bookingId)).collect(Collectors.toList());
-    }
-
-    public List<ServiceItem> listAll() { return items; }
-
-    public List<ServiceItem> searchByName(String key) {
-        return items.stream().filter(it -> it.getName().toLowerCase().contains(key.toLowerCase())).collect(Collectors.toList());
+    public void saveToFile() {
+        try (PrintWriter pw = new PrintWriter(new FileWriter("services.txt"))) {
+            for (Service s : services) {
+                pw.println(String.join(",", s.getId(), s.getName(),
+                        String.valueOf(s.getPrice()), String.valueOf(s.getQuantity())));
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 }

@@ -1,81 +1,64 @@
 package karaoke.service;
 
 import karaoke.model.Booking;
-import karaoke.util.FileUtil;
-
+import java.io.*;
 import java.time.LocalDateTime;
 import java.util.*;
-import java.util.stream.Collectors;
 
 public class BookingService {
-    private final String FILE = "bookings.txt";
     private List<Booking> bookings = new ArrayList<>();
 
-    public BookingService() { load(); }
-
-    public void load() {
-        bookings.clear();
-        List<String> lines = FileUtil.readLines(FILE);
-        for (String l : lines) {
-            if (l.trim().isEmpty()) continue;
-            bookings.add(Booking.fromFileString(l));
-        }
-    }
-
-    public void save() {
-        List<String> lines = bookings.stream().map(Booking::toFileString).collect(Collectors.toList());
-        FileUtil.writeLines(FILE, lines);
-    }
-
-    public boolean isAvailable(String roomId, LocalDateTime start, LocalDateTime end) {
-        for (Booking b : bookings) {
-            if (!b.getRoomId().equals(roomId)) continue;
-            // overlap check: start < b.end && b.start < end
-            if (start.isBefore(b.getEnd()) && b.getStart().isBefore(end)) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    public boolean add(Booking b) {
-        if (!isAvailable(b.getRoomId(), b.getStart(), b.getEnd())) return false;
-        bookings.add(b);
-        save(); return true;
-    }
-
-    public boolean edit(String id, String roomId, String customerId, LocalDateTime start, LocalDateTime end) {
-        for (int i=0;i<bookings.size();i++) {
-            Booking b = bookings.get(i);
-            if (b.getId().equals(id)) {
-                // check availability if room/time changed
-                String rid = roomId == null ? b.getRoomId() : roomId;
-                LocalDateTime s = start == null ? b.getStart() : start;
-                LocalDateTime e = end == null ? b.getEnd() : end;
-                // remove current booking temporarily
-                bookings.remove(i);
-                boolean ok = isAvailable(rid, s, e);
-                if (!ok) { bookings.add(i, b); return false; }
-                Booking nb = new Booking(id, customerId == null ? b.getCustomerId() : customerId, rid, s, e);
-                bookings.add(i, nb); save(); return true;
-            }
-        }
-        return false;
-    }
-
-    public boolean delete(String id) {
-        boolean removed = bookings.removeIf(b -> b.getId().equals(id));
-        if (removed) save();
-        return removed;
-    }
+    public void addBooking(Booking b) { bookings.add(b); }
 
     public Booking findById(String id) {
-        return bookings.stream().filter(b -> b.getId().equals(id)).findFirst().orElse(null);
+        for (Booking b : bookings) {
+            if (b.getId().equalsIgnoreCase(id)) return b;
+        }
+        return null;
     }
 
-    public List<Booking> listAll() { return bookings; }
+    public boolean removeBooking(String id) {
+        return bookings.removeIf(b -> b.getId().equalsIgnoreCase(id));
+    }
 
-    public List<Booking> search(String key) {
-        return bookings.stream().filter(b -> b.getId().contains(key) || b.getCustomerId().contains(key) || b.getRoomId().contains(key)).collect(Collectors.toList());
+    public List<Booking> getAllBookings() {
+        return bookings;
+    }
+
+    public void loadFromFile() {
+        File f = new File("bookings.txt");
+        if (!f.exists()) return;
+        try (BufferedReader br = new BufferedReader(new FileReader(f))) {
+            String line;
+            while ((line = br.readLine()) != null) {
+                String[] p = line.split(",");
+                if (p.length == 6)
+                    bookings.add(new Booking(
+                            p[0], p[1], p[2],
+                            LocalDateTime.parse(p[3]),
+                            LocalDateTime.parse(p[4]),
+                            Double.parseDouble(p[5])
+                    ));
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void saveToFile() {
+        try (PrintWriter pw = new PrintWriter(new FileWriter("bookings.txt"))) {
+            for (Booking b : bookings) {
+                pw.println(String.join(",",
+                        b.getId(),
+                        b.getCustomerId(),
+                        b.getRoomId(),
+                        b.getStart().toString(),
+                        b.getEnd().toString(),
+                        String.valueOf(b.getTotalPrice()) // ✅ SỬA LẠI Ở ĐÂY
+                ));
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 }

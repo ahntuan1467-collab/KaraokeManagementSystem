@@ -1,73 +1,54 @@
 package karaoke.service;
 
-import karaoke.model.*;
-import karaoke.util.FileUtil;
-import karaoke.util.IdUtil;
-
-import java.time.Duration;
+import karaoke.model.Invoice;
+import java.io.*;
 import java.util.*;
-import java.util.stream.Collectors;
 
 public class InvoiceService {
-    private final String FILE = "invoices.txt";
     private List<Invoice> invoices = new ArrayList<>();
 
-    private RoomService roomService;
-    private CustomerService customerService;
-    private ServiceService serviceService;
-    private BookingService bookingService;
+    public void addInvoice(Invoice i) { invoices.add(i); }
 
-    public InvoiceService(RoomService roomService, CustomerService customerService,
-                          ServiceService serviceService, BookingService bookingService) {
-        this.roomService = roomService; this.customerService = customerService;
-        this.serviceService = serviceService; this.bookingService = bookingService;
-        load();
+    public Invoice findById(String id) {
+        for (Invoice i : invoices) {
+            if (i.getId().equalsIgnoreCase(id)) return i;
+        }
+        return null;
     }
 
-    public void load() {
-        invoices.clear();
-        List<String> lines = FileUtil.readLines(FILE);
-        for (String l : lines) {
-            if (l.trim().isEmpty()) continue;
-            invoices.add(Invoice.fromFileString(l));
+    public boolean removeInvoice(String id) {
+        return invoices.removeIf(i -> i.getId().equalsIgnoreCase(id));
+    }
+
+    public List<Invoice> getAllInvoices() {
+        return invoices;
+    }
+
+    public void loadFromFile() {
+        File f = new File("invoices.txt");
+        if (!f.exists()) return;
+        try (BufferedReader br = new BufferedReader(new FileReader(f))) {
+            String line;
+            while ((line = br.readLine()) != null) {
+                String[] p = line.split(",");
+                if (p.length == 6)
+                    invoices.add(new Invoice(p[0], p[1], Double.parseDouble(p[2]),
+                            Double.parseDouble(p[3]), Double.parseDouble(p[4]), Double.parseDouble(p[5])));
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
         }
     }
 
-    public void save() {
-        List<String> lines = invoices.stream().map(Invoice::toFileString).collect(Collectors.toList());
-        FileUtil.writeLines(FILE, lines);
-    }
-
-    public Invoice createInvoiceFromBooking(String bookingId) {
-        Booking b = bookingService.findById(bookingId);
-        if (b == null) return null;
-        Room r = roomService.findById(b.getRoomId());
-        Customer c = customerService.findById(b.getCustomerId());
-        if (r == null || c == null) return null;
-        // compute room cost by hours
-        double minutes = Duration.between(b.getStart(), b.getEnd()).toMinutes();
-        double hours = minutes / 60.0;
-        double roomCost = hours * r.getPricePerHour();
-        // services
-        List<ServiceItem> items = serviceService.findByBookingId(bookingId);
-        double serviceCost = items.stream().mapToDouble(ServiceItem::getTotal).sum();
-        double subtotal = roomCost + serviceCost;
-        double discount = c.getDiscountPercent();
-        double total = subtotal * (1 - discount/100.0);
-        String id = IdUtil.genId("INV");
-        Invoice inv = new Invoice(id, bookingId, roomCost, serviceCost, discount, total);
-        invoices.add(inv); save(); return inv;
-    }
-
-    public boolean delete(String id) {
-        boolean removed = invoices.removeIf(i -> i.getId().equals(id));
-        if (removed) save();
-        return removed;
-    }
-
-    public List<Invoice> listAll() { return invoices; }
-
-    public Invoice findById(String id) {
-        return invoices.stream().filter(i -> i.getId().equals(id)).findFirst().orElse(null);
+    public void saveToFile() {
+        try (PrintWriter pw = new PrintWriter(new FileWriter("invoices.txt"))) {
+            for (Invoice i : invoices) {
+                pw.println(String.join(",", i.getId(), i.getBookingId(),
+                        String.valueOf(i.getRoomCost()), String.valueOf(i.getServiceCost()),
+                        String.valueOf(i.getDiscountPercent()), String.valueOf(i.getTotal())));
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 }
