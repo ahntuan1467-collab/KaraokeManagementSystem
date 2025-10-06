@@ -8,97 +8,292 @@ import java.time.format.DateTimeFormatter;
 import java.util.Scanner;
 
 public class Main {
+
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+        DateTimeFormatter dtf = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
-        // --- Khởi tạo các service ---
+        // --- Khởi tạo service ---
         RoomService roomService = new RoomService();
         ServiceService serviceService = new ServiceService();
         CustomerService customerService = new CustomerService();
         BookingService bookingService = new BookingService();
-        InvoiceService invoiceService = new InvoiceService(roomService, customerService, serviceService, bookingService);
+        InvoiceService invoiceService = new InvoiceService();
 
-        // --- Thêm dữ liệu mẫu cho phòng ---
-        roomService.addRoom(new Room("R01", "Phòng VIP 1", "VIP", 10, 200000, "Available"));
-        roomService.addRoom(new Room("R02", "Phòng VIP 2", "VIP", 10, 220000, "Available"));
-        roomService.addRoom(new Room("R03", "Phòng thường 1", "Standard", 6, 150000, "Available"));
-        roomService.addRoom(new Room("R04", "Phòng thường 2", "Standard", 6, 150000, "Available"));
-        roomService.addRoom(new Room("R05", "Phòng mini", "Mini", 4, 100000, "Available"));
+        // --- Load dữ liệu từ file ---
+        roomService.loadFromFile();
+        serviceService.loadFromFile();
+        customerService.loadFromFile();
+        bookingService.loadFromFile();
+        invoiceService.loadFromFile();
 
-        // --- Thêm dữ liệu mẫu cho dịch vụ ---
-        serviceService.addService(new Service("S01", "Nước suối", 10000, 100));
-        serviceService.addService(new Service("S02", "Bia Tiger", 25000, 50));
-        serviceService.addService(new Service("S03", "Trái cây", 50000, 20));
-        serviceService.addService(new Service("S04", "Snack", 15000, 40));
-        serviceService.addService(new Service("S05", "Thuốc lá", 30000, 30));
-
-        // --- Thêm dữ liệu mẫu cho booking ---
-        bookingService.addBooking(new Booking("B01", "R01", "Nguyễn Văn A",
-                LocalDateTime.parse("2025-10-01 18:00", formatter),
-                LocalDateTime.parse("2025-10-01 20:00", formatter)
-        ));
-        bookingService.addBooking(new Booking("B02", "R02", "Lê Thị B",
-                LocalDateTime.parse("2025-10-02 19:00", formatter),
-                LocalDateTime.parse("2025-10-02 22:00", formatter)
-        ));
-        bookingService.addBooking(new Booking("B03", "R03", "Phạm Văn C",
-                LocalDateTime.parse("2025-10-03 17:30", formatter),
-                LocalDateTime.parse("2025-10-03 19:30", formatter)
-        ));
-        bookingService.addBooking(new Booking("B04", "R04", "Trần Thị D",
-                LocalDateTime.parse("2025-10-04 20:00", formatter),
-                LocalDateTime.parse("2025-10-04 23:00", formatter)
-        ));
-        bookingService.addBooking(new Booking("B05", "R05", "Hoàng Văn E",
-                LocalDateTime.parse("2025-10-05 18:30", formatter),
-                LocalDateTime.parse("2025-10-05 20:30", formatter)
-        ));
-
-        // --- Thêm dữ liệu mẫu cho hóa đơn ---
-        Booking b01 = bookingService.findById("B01");
-        Booking b02 = bookingService.findById("B02");
-        Booking b03 = bookingService.findById("B03");
-        Booking b04 = bookingService.findById("B04");
-        Booking b05 = bookingService.findById("B05");
-
-        invoiceService.addInvoice(new Invoice("I01", b01.getId(), 400000, 20000, 0, 420000));
-        invoiceService.addInvoice(new Invoice("I02", b02.getId(), 660000, 40000, 0, 700000));
-        invoiceService.addInvoice(new Invoice("I03", b03.getId(), 300000, 10000, 0, 310000));
-        invoiceService.addInvoice(new Invoice("I04", b04.getId(), 450000, 30000, 0, 480000));
-        invoiceService.addInvoice(new Invoice("I05", b05.getId(), 200000, 20000, 0, 220000));
-
-        // --- Menu ---
         int choice;
         do {
             System.out.println("\n=== HỆ THỐNG QUẢN LÝ KARAOKE ===");
             System.out.println("1. Quản lý phòng");
             System.out.println("2. Quản lý dịch vụ");
-            System.out.println("3. Quản lý đặt phòng");
-            System.out.println("4. Quản lý hóa đơn");
+            System.out.println("3. Quản lý khách hàng");
+            System.out.println("4. Quản lý đặt phòng");
+            System.out.println("5. Quản lý hóa đơn");
             System.out.println("0. Thoát");
             System.out.print("Chọn chức năng: ");
             choice = Integer.parseInt(sc.nextLine());
 
             switch (choice) {
-                case 1:
-                    roomService.getAllRooms().forEach(System.out::println);
-                    break;
-                case 2:
-                    serviceService.getAllServices().forEach(System.out::println);
-                    break;
-                case 3:
-                    bookingService.getAllBookings().forEach(System.out::println);
-                    break;
-                case 4:
-                    invoiceService.getAllInvoices().forEach(System.out::println);
-                    break;
-                case 0:
-                    System.out.println("Tạm biệt!");
-                    break;
-                default:
-                    System.out.println("Lựa chọn không hợp lệ!");
+                case 1 -> manageRooms(sc, roomService);
+                case 2 -> manageServices(sc, serviceService);
+                case 3 -> manageCustomers(sc, customerService);
+                case 4 -> manageBookings(sc, bookingService, roomService, customerService);
+                case 5 -> manageInvoices(sc, invoiceService, bookingService);
+                case 0 -> System.out.println("Tạm biệt!");
+                default -> System.out.println("Lựa chọn không hợp lệ!");
             }
+
+            // --- Lưu dữ liệu ---
+            roomService.saveToFile();
+            serviceService.saveToFile();
+            customerService.saveToFile();
+            bookingService.saveToFile();
+            invoiceService.saveToFile();
+
         } while (choice != 0);
+    }
+
+    // --- Room CRUD ---
+    public static void manageRooms(Scanner sc, RoomService roomService) {
+        int ch;
+        do {
+            System.out.println("\n--- QUẢN LÝ PHÒNG ---");
+            System.out.println("1. Thêm phòng");
+            System.out.println("2. Sửa phòng");
+            System.out.println("3. Xóa phòng");
+            System.out.println("4. Hiển thị phòng");
+            System.out.println("0. Quay lại");
+            System.out.print("Chọn: ");
+            ch = Integer.parseInt(sc.nextLine());
+            switch (ch) {
+                case 1 -> {
+                    System.out.print("Mã phòng: "); String id = sc.nextLine();
+                    System.out.print("Tên phòng: "); String name = sc.nextLine();
+                    System.out.print("Loại phòng: "); String type = sc.nextLine();
+                    System.out.print("Sức chứa: "); int capacity = Integer.parseInt(sc.nextLine());
+                    System.out.print("Giá/giờ: "); double price = Double.parseDouble(sc.nextLine());
+                    System.out.print("Trạng thái: "); String status = sc.nextLine();
+                    roomService.addRoom(new Room(id, name, type, capacity, price, status));
+                    System.out.println("Thêm phòng thành công!");
+                }
+                case 2 -> {
+                    System.out.print("Mã phòng cần sửa: "); String id = sc.nextLine();
+                    Room r = roomService.findById(id);
+                    if (r != null) {
+                        System.out.print("Tên mới: "); r.setName(sc.nextLine());
+                        System.out.print("Loại mới: "); r.setType(sc.nextLine());
+                        System.out.print("Sức chứa mới: "); r.setCapacity(Integer.parseInt(sc.nextLine()));
+                        System.out.print("Giá/giờ mới: "); r.setPricePerHour(Double.parseDouble(sc.nextLine()));
+                        System.out.print("Trạng thái mới: "); r.setStatus(sc.nextLine());
+                        System.out.println("Cập nhật phòng thành công!");
+                    } else System.out.println("Không tìm thấy phòng!");
+                }
+                case 3 -> {
+                    System.out.print("Mã phòng cần xóa: "); String id = sc.nextLine();
+                    if (roomService.removeRoom(id)) System.out.println("Xóa thành công!");
+                    else System.out.println("Không tìm thấy phòng!");
+                }
+                case 4 -> roomService.getAllRooms().forEach(System.out::println);
+                case 0 -> System.out.println("Quay lại menu chính.");
+                default -> System.out.println("Lựa chọn không hợp lệ!");
+            }
+        } while (ch != 0);
+    }
+
+    // --- Service CRUD ---
+    public static void manageServices(Scanner sc, ServiceService serviceService) {
+        int ch;
+        do {
+            System.out.println("\n--- QUẢN LÝ DỊCH VỤ ---");
+            System.out.println("1. Thêm dịch vụ");
+            System.out.println("2. Sửa dịch vụ");
+            System.out.println("3. Xóa dịch vụ");
+            System.out.println("4. Hiển thị dịch vụ");
+            System.out.println("0. Quay lại");
+            System.out.print("Chọn: ");
+            ch = Integer.parseInt(sc.nextLine());
+            switch (ch) {
+                case 1 -> {
+                    System.out.print("Mã dịch vụ: "); String id = sc.nextLine();
+                    System.out.print("Tên dịch vụ: "); String name = sc.nextLine();
+                    System.out.print("Giá: "); double price = Double.parseDouble(sc.nextLine());
+                    System.out.print("Số lượng: "); int qty = Integer.parseInt(sc.nextLine());
+                    serviceService.addService(new Service(id, name, price, qty));
+                    System.out.println("Thêm dịch vụ thành công!");
+                }
+                case 2 -> {
+                    System.out.print("Mã dịch vụ cần sửa: "); String id = sc.nextLine();
+                    Service s = serviceService.findById(id);
+                    if (s != null) {
+                        System.out.print("Tên mới: "); s.setName(sc.nextLine());
+                        System.out.print("Giá mới: "); s.setPrice(Double.parseDouble(sc.nextLine()));
+                        System.out.print("Số lượng mới: "); s.setQuantity(Integer.parseInt(sc.nextLine()));
+                        System.out.println("Cập nhật dịch vụ thành công!");
+                    } else System.out.println("Không tìm thấy dịch vụ!");
+                }
+                case 3 -> {
+                    System.out.print("Mã dịch vụ cần xóa: "); String id = sc.nextLine();
+                    if (serviceService.removeService(id)) System.out.println("Xóa thành công!");
+                    else System.out.println("Không tìm thấy dịch vụ!");
+                }
+                case 4 -> serviceService.getAllServices().forEach(System.out::println);
+                case 0 -> System.out.println("Quay lại menu chính.");
+                default -> System.out.println("Lựa chọn không hợp lệ!");
+            }
+        } while (ch != 0);
+    }
+
+    // --- Customer CRUD ---
+    public static void manageCustomers(Scanner sc, CustomerService customerService) {
+        int ch;
+        do {
+            System.out.println("\n--- QUẢN LÝ KHÁCH HÀNG ---");
+            System.out.println("1. Thêm khách hàng");
+            System.out.println("2. Sửa khách hàng");
+            System.out.println("3. Xóa khách hàng");
+            System.out.println("4. Hiển thị khách hàng");
+            System.out.println("0. Quay lại");
+            System.out.print("Chọn: ");
+            ch = Integer.parseInt(sc.nextLine());
+            switch (ch) {
+                case 1 -> {
+                    System.out.print("Mã KH: "); String id = sc.nextLine();
+                    System.out.print("Tên KH: "); String name = sc.nextLine();
+                    System.out.print("SĐT: "); String phone = sc.nextLine();
+                    System.out.print("Loại thẻ: "); String card = sc.nextLine();
+                    System.out.print("Giảm giá (%): "); double discount = Double.parseDouble(sc.nextLine());
+                    System.out.print("Ghi chú: "); String note = sc.nextLine();
+                    customerService.addCustomer(new Customer(id, name, phone, card, discount, note));
+                    System.out.println("Thêm khách hàng thành công!");
+                }
+                case 2 -> {
+                    System.out.print("Mã KH cần sửa: "); String id = sc.nextLine();
+                    Customer c = customerService.findById(id);
+                    if (c != null) {
+                        System.out.print("Tên mới: "); c.setName(sc.nextLine());
+                        System.out.print("SĐT mới: "); c.setPhone(sc.nextLine());
+                        System.out.print("Loại thẻ mới: "); c.setCardType(sc.nextLine());
+                        System.out.print("Giảm giá mới (%): "); c.setDiscountPercent(Double.parseDouble(sc.nextLine()));
+                        System.out.print("Ghi chú mới: "); c.setNote(sc.nextLine());
+                        System.out.println("Cập nhật khách hàng thành công!");
+                    } else System.out.println("Không tìm thấy khách hàng!");
+                }
+                case 3 -> {
+                    System.out.print("Mã KH cần xóa: "); String id = sc.nextLine();
+                    if (customerService.removeCustomer(id)) System.out.println("Xóa thành công!");
+                    else System.out.println("Không tìm thấy khách hàng!");
+                }
+                case 4 -> customerService.getAllCustomers().forEach(System.out::println);
+                case 0 -> System.out.println("Quay lại menu chính.");
+                default -> System.out.println("Lựa chọn không hợp lệ!");
+            }
+        } while (ch != 0);
+    }
+
+    // --- Booking CRUD ---
+    public static void manageBookings(Scanner sc, BookingService bookingService, RoomService roomService, CustomerService customerService) {
+        DateTimeFormatter dtf = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+        int ch;
+        do {
+            System.out.println("\n--- QUẢN LÝ ĐẶT PHÒNG ---");
+            System.out.println("1. Thêm đặt phòng");
+            System.out.println("2. Sửa đặt phòng");
+            System.out.println("3. Xóa đặt phòng");
+            System.out.println("4. Hiển thị đặt phòng");
+            System.out.println("0. Quay lại");
+            System.out.print("Chọn: ");
+            ch = Integer.parseInt(sc.nextLine());
+            switch (ch) {
+                case 1 -> {
+                    System.out.print("Mã đặt: "); String id = sc.nextLine();
+                    System.out.print("Mã KH: "); String cid = sc.nextLine();
+                    System.out.print("Mã phòng: "); String rid = sc.nextLine();
+                    System.out.print("Giờ bắt đầu (yyyy-MM-dd HH:mm): "); LocalDateTime start = LocalDateTime.parse(sc.nextLine(), dtf);
+                    System.out.print("Giờ kết thúc (yyyy-MM-dd HH:mm): "); LocalDateTime end = LocalDateTime.parse(sc.nextLine(), dtf);
+                    System.out.print("Tổng tiền: "); double total = Double.parseDouble(sc.nextLine());
+                    bookingService.addBooking(new Booking(id, cid, rid, start, end, total));
+                    System.out.println("Thêm đặt phòng thành công!");
+                }
+                case 2 -> {
+                    System.out.print("Mã đặt cần sửa: "); String id = sc.nextLine();
+                    Booking b = bookingService.findById(id);
+                    if (b != null) {
+                        System.out.print("Mã KH mới: "); b.setCustomerId(sc.nextLine());
+                        System.out.print("Mã phòng mới: "); b.setRoomId(sc.nextLine());
+                        System.out.print("Giờ bắt đầu mới (yyyy-MM-dd HH:mm): "); b.setStart(LocalDateTime.parse(sc.nextLine(), dtf));
+                        System.out.print("Giờ kết thúc mới (yyyy-MM-dd HH:mm): "); b.setEnd(LocalDateTime.parse(sc.nextLine(), dtf));
+                        System.out.print("Tổng tiền mới: "); b.setTotal(Double.parseDouble(sc.nextLine()));
+                        System.out.println("Cập nhật đặt phòng thành công!");
+                    } else System.out.println("Không tìm thấy đặt phòng!");
+                }
+                case 3 -> {
+                    System.out.print("Mã đặt cần xóa: "); String id = sc.nextLine();
+                    if (bookingService.removeBooking(id)) System.out.println("Xóa thành công!");
+                    else System.out.println("Không tìm thấy đặt phòng!");
+                }
+                case 4 -> bookingService.getAllBookings().forEach(System.out::println);
+                case 0 -> System.out.println("Quay lại menu chính.");
+                default -> System.out.println("Lựa chọn không hợp lệ!");
+            }
+        } while (ch != 0);
+    }
+
+    // --- Invoice CRUD ---
+    public static void manageInvoices(Scanner sc, InvoiceService invoiceService, BookingService bookingService) {
+        int ch;
+        do {
+            System.out.println("\n--- QUẢN LÝ HÓA ĐƠN ---");
+            System.out.println("1. Thêm hóa đơn");
+            System.out.println("2. Sửa hóa đơn");
+            System.out.println("3. Xóa hóa đơn");
+            System.out.println("4. Hiển thị hóa đơn");
+            System.out.println("0. Quay lại");
+            System.out.print("Chọn: ");
+            ch = Integer.parseInt(sc.nextLine());
+            switch (ch) {
+                case 1 -> {
+                    System.out.print("Mã HĐ: "); String id = sc.nextLine();
+                    System.out.print("Mã đặt: "); String bid = sc.nextLine();
+                    Booking b = bookingService.findById(bid);
+                    if (b == null) {
+                        System.out.println("Không tìm thấy đặt phòng!");
+                        break;
+                    }
+                    System.out.print("Tiền phòng: "); double roomCost = Double.parseDouble(sc.nextLine());
+                    System.out.print("Tiền dịch vụ: "); double serviceCost = Double.parseDouble(sc.nextLine());
+                    System.out.print("Giảm giá (%): "); double discount = Double.parseDouble(sc.nextLine());
+                    double total = (roomCost + serviceCost) * (1 - discount / 100);
+                    invoiceService.addInvoice(new Invoice(id, bid, roomCost, serviceCost, discount, total));
+                    System.out.println("Thêm hóa đơn thành công!");
+                }
+                case 2 -> {
+                    System.out.print("Mã HĐ cần sửa: "); String id = sc.nextLine();
+                    Invoice inv = invoiceService.findById(id);
+                    if (inv != null) {
+                        System.out.print("Mã đặt mới: "); inv.setBookingId(sc.nextLine());
+                        System.out.print("Tiền phòng mới: "); inv.setRoomCost(Double.parseDouble(sc.nextLine()));
+                        System.out.print("Tiền dịch vụ mới: "); inv.setServiceCost(Double.parseDouble(sc.nextLine()));
+                        System.out.print("Giảm giá mới (%): "); inv.setDiscountPercent(Double.parseDouble(sc.nextLine()));
+                        double total = (inv.getRoomCost() + inv.getServiceCost()) * (1 - inv.getDiscountPercent() / 100);
+                        inv.setTotal(total);
+                        System.out.println("Cập nhật hóa đơn thành công!");
+                    } else System.out.println("Không tìm thấy hóa đơn!");
+                }
+                case 3 -> {
+                    System.out.print("Mã HĐ cần xóa: "); String id = sc.nextLine();
+                    if (invoiceService.removeInvoice(id)) System.out.println("Xóa hóa đơn thành công!");
+                    else System.out.println("Không tìm thấy hóa đơn!");
+                }
+                case 4 -> invoiceService.getAllInvoices().forEach(System.out::println);
+                case 0 -> System.out.println("Quay lại menu chính.");
+                default -> System.out.println("Lựa chọn không hợp lệ!");
+            }
+        } while (ch != 0);
     }
 }
