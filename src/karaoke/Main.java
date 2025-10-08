@@ -1,8 +1,6 @@
 package karaoke;
 
-
 import karaoke.util.ExceptionUtil;
-import karaoke.exception.CustomException;
 import karaoke.model.*;
 import karaoke.service.*;
 
@@ -14,7 +12,6 @@ public class Main {
 
     public static void main(String[] args) {
         try {
-
             Scanner sc = new Scanner(System.in);
             DateTimeFormatter dtf = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
@@ -65,14 +62,13 @@ public class Main {
 
         } catch (Exception e) {
             ExceptionUtil.handle(e);
-            throw new CustomException(e.getMessage(), e);
+            System.err.println("Lỗi hệ thống: " + e.getMessage());
         }
     }
 
     // --- Room CRUD ---
     public static void manageRooms(Scanner sc, RoomService roomService) {
         try {
-
             int ch;
             do {
                 System.out.println("\n--- QUẢN LÝ PHÒNG ---");
@@ -119,14 +115,13 @@ public class Main {
 
         } catch (Exception e) {
             ExceptionUtil.handle(e);
-            throw new CustomException(e.getMessage(), e);
+            System.err.println("Lỗi quản lý phòng: " + e.getMessage());
         }
     }
 
     // --- Service CRUD ---
     public static void manageServices(Scanner sc, ServiceService serviceService) {
         try {
-
             int ch;
             do {
                 System.out.println("\n--- QUẢN LÝ DỊCH VỤ ---");
@@ -169,14 +164,13 @@ public class Main {
 
         } catch (Exception e) {
             ExceptionUtil.handle(e);
-            throw new CustomException(e.getMessage(), e);
+            System.err.println("Lỗi quản lý dịch vụ: " + e.getMessage());
         }
     }
 
     // --- Customer CRUD ---
     public static void manageCustomers(Scanner sc, CustomerService customerService) {
         try {
-
             int ch;
             do {
                 System.out.println("\n--- QUẢN LÝ KHÁCH HÀNG ---");
@@ -223,14 +217,13 @@ public class Main {
 
         } catch (Exception e) {
             ExceptionUtil.handle(e);
-            throw new CustomException(e.getMessage(), e);
+            System.err.println("Lỗi quản lý khách hàng: " + e.getMessage());
         }
     }
 
     // --- Booking CRUD ---
     public static void manageBookings(Scanner sc, BookingService bookingService, RoomService roomService, CustomerService customerService) {
         try {
-
             DateTimeFormatter dtf = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
             int ch;
             do {
@@ -278,14 +271,13 @@ public class Main {
 
         } catch (Exception e) {
             ExceptionUtil.handle(e);
-            throw new CustomException(e.getMessage(), e);
+            System.err.println("Lỗi quản lý đặt phòng: " + e.getMessage());
         }
     }
 
     // --- Invoice CRUD ---
     public static void manageInvoices(Scanner sc, InvoiceService invoiceService, BookingService bookingService) {
         try {
-
             int ch;
             do {
                 System.out.println("\n--- QUẢN LÝ HÓA ĐƠN ---");
@@ -338,7 +330,7 @@ public class Main {
 
         } catch (Exception e) {
             ExceptionUtil.handle(e);
-            throw new CustomException(e.getMessage(), e);
+            System.err.println("Lỗi quản lý hóa đơn: " + e.getMessage());
         }
     }
 }

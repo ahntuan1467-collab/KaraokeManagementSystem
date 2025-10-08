@@ -1,0 +1,38 @@
+--------------------------------------------------
+⏰ Thời gian: 2025-10-09 05:24:42
+🔹 Loại lỗi: java.lang.NumberFormatException
+🔸 Thông điệp: For input string: ""
+🔻 Stacktrace:
+java.lang.NumberFormatException: For input string: ""
+	at java.base/java.lang.NumberFormatException.forInputString(NumberFormatException.java:67)
+	at java.base/java.lang.Integer.parseInt(Integer.java:678)
+	at java.base/java.lang.Integer.parseInt(Integer.java:786)
+	at karaoke.Main.manageRooms(Main.java:91)
+	at karaoke.Main.main(Main.java:48)
+
+--------------------------------------------------
+⏰ Thời gian: 2025-10-09 05:24:42
+🔹 Loại lỗi: karaoke.exception.CustomException
+🔸 Thông điệp: For input string: ""
+🔻 Stacktrace:
+karaoke.exception.CustomException: For input string: ""
+	at karaoke.Main.manageRooms(Main.java:122)
+	at karaoke.Main.main(Main.java:48)
+Caused by: java.lang.NumberFormatException: For input string: ""
+	at java.base/java.lang.NumberFormatException.forInputString(NumberFormatException.java:67)
+	at java.base/java.lang.Integer.parseInt(Integer.java:678)
+	at java.base/java.lang.Integer.parseInt(Integer.java:786)
+	at karaoke.Main.manageRooms(Main.java:91)
+	... 1 more
+
+--------------------------------------------------
+⏰ Thời gian: 2025-10-09 06:20:08
+🔹 Loại lỗi: java.lang.NumberFormatException
+🔸 Thông điệp: For input string: "s"
+🔻 Stacktrace:
+java.lang.NumberFormatException: For input string: "s"
+	at java.base/java.lang.NumberFormatException.forInputString(NumberFormatException.java:67)
+	at java.base/java.lang.Integer.parseInt(Integer.java:668)
+	at java.base/java.lang.Integer.parseInt(Integer.java:786)
+	at karaoke.Main.main(Main.java:42)
+

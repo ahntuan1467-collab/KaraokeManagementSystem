@@ -1,27 +1,59 @@
 package karaoke.service;
 
 import karaoke.model.Customer;
+import karaoke.exception.CustomException;
+import karaoke.util.LoggerUtil;
+
 import java.io.*;
 import java.util.*;
 
 public class CustomerService {
     private List<Customer> customers = new ArrayList<>();
 
-    public void addCustomer(Customer c) {
-        customers.add(c);
-    }
-
-    public Customer findById(String id) {
-        for (Customer c : customers) {
-            if (c.getId().equalsIgnoreCase(id)) {
-                return c;
+    public void addCustomer(Customer c) throws CustomException {
+        try {
+            if (c == null) {
+                throw new CustomException("Không thể thêm khách hàng null");
             }
+            customers.add(c);
+        } catch (CustomException e) {
+            LoggerUtil.logError("Lỗi khi thêm khách hàng: " + e.getMessage());
+            throw e;
         }
-        return null;
     }
 
-    public boolean removeCustomer(String id) {
-        return customers.removeIf(c -> c.getId().equalsIgnoreCase(id));
+    public Customer findById(String id) throws CustomException {
+        try {
+            if (id == null || id.isEmpty()) {
+                throw new CustomException("ID khách hàng không hợp lệ");
+            }
+
+            for (Customer c : customers) {
+                if (c.getId().equalsIgnoreCase(id)) {
+                    return c;
+                }
+            }
+            throw new CustomException("Không tìm thấy khách hàng có ID: " + id);
+        } catch (CustomException e) {
+            LoggerUtil.logError("Lỗi khi tìm khách hàng: " + e.getMessage());
+            throw e;
+        }
+    }
+
+    public boolean removeCustomer(String id) throws CustomException {
+        try {
+            if (id == null || id.isEmpty()) {
+                throw new CustomException("ID khách hàng không hợp lệ");
+            }
+            boolean removed = customers.removeIf(c -> c.getId().equalsIgnoreCase(id));
+            if (!removed) {
+                throw new CustomException("Không tìm thấy khách hàng để xóa: " + id);
+            }
+            return true;
+        } catch (CustomException e) {
+            LoggerUtil.logError("Lỗi khi xóa khách hàng: " + e.getMessage());
+            throw e;
+        }
     }
 
     public List<Customer> getAllCustomers() {
@@ -29,7 +61,7 @@ public class CustomerService {
     }
 
     // --- Đọc dữ liệu từ file ---
-    public void loadFromFile() {
+    public void loadFromFile() throws CustomException {
         File f = new File("customers.txt");
         if (!f.exists()) return;
 
@@ -46,18 +78,26 @@ public class CustomerService {
                 }
             }
         } catch (IOException e) {
-            e.printStackTrace();
+            LoggerUtil.logError("Lỗi IO khi đọc file khách hàng: " + e.getMessage());
+            throw new CustomException("Không thể đọc file khách hàng", e);
+        } catch (Exception e) {
+            LoggerUtil.logError("Lỗi không xác định khi đọc file khách hàng: " + e.getMessage());
+            throw new CustomException("Lỗi không xác định khi đọc file khách hàng", e);
         }
     }
 
     // --- Ghi dữ liệu ra file ---
-    public void saveToFile() {
+    public void saveToFile() throws CustomException {
         try (PrintWriter pw = new PrintWriter(new FileWriter("customers.txt"))) {
             for (Customer c : customers) {
                 pw.println(c.toFileString());
             }
         } catch (IOException e) {
-            e.printStackTrace();
+            LoggerUtil.logError("Lỗi IO khi ghi file khách hàng: " + e.getMessage());
+            throw new CustomException("Không thể ghi file khách hàng", e);
+        } catch (Exception e) {
+            LoggerUtil.logError("Lỗi không xác định khi ghi file khách hàng: " + e.getMessage());
+            throw new CustomException("Lỗi không xác định khi ghi file khách hàng", e);
         }
     }
 }
